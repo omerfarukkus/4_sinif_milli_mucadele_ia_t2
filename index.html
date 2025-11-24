@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4. Sınıf Milli Mücadele Testi</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Quicksand -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #fdfdfd;
+/* Türkçe defteri: Yatay çizgiler ve solda kırmızı kenar çizgisi */
+background-image: 
+linear-gradient(90deg, transparent 50px, #fca5a5 50px, #fca5a5 52px, transparent 52px),
+linear-gradient(#e2e8f0 1.5px, transparent 1.5px);
+background-size: 100% 100%, 100% 30px;
+background-attachment: fixed;
+}
+
+.option-btn {
+transition: all 0.2s ease;
+}
+
+.option-btn:active {
+transform: scale(0.98);
+}
+
+.letter-box {
+display: flex;
+align-items: center;
+justify-content: center;
+width: 40px;
+height: 40px;
+border-radius: 8px;
+color: white;
+font-weight: 700;
+font-size: 1.1rem;
+flex-shrink: 0;
+}
+
+/* Animation classes */
+.fade-in {
+animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.shake {
+animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+10%, 90% { transform: translate3d(-1px, 0, 0); }
+20%, 80% { transform: translate3d(2px, 0, 0); }
+30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+</style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<!-- Game Container -->
+<div id="game-container" class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border-4 border-slate-700 relative fade-in" style="min-height: 600px;">
+
+<!-- Header: Hearts & Counter -->
+<div class="flex justify-between items-center p-6 pb-2">
+<div id="hearts-container" class="flex space-x-2">
+<!-- Hearts will be injected here via JS -->
+</div>
+<div class="bg-slate-700 text-white px-4 py-1.5 rounded-full text-sm font-bold tracking-wide">
+Soru <span id="current-question-num">1</span>/12
+</div>
+</div>
+
+<!-- Question Section -->
+<div class="p-6 pt-4 flex flex-col h-full">
+
+<h2 id="question-text" class="text-2xl md:text-3xl font-bold text-slate-800 text-center mb-8 leading-tight">
+Soru yükleniyor...
+</h2>
+
+<!-- Options -->
+<div id="options-container" class="space-y-4 mb-8">
+<!-- Options injected via JS -->
+</div>
+
+</div>
+</div>
+
+<!-- Result Modal (Hidden by default) -->
+<div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-white transform transition-all scale-100">
+<div id="result-icon" class="text-6xl mb-4">🏆</div>
+<h2 id="result-title" class="text-3xl font-bold mb-2 text-slate-800">Tebrikler!</h2>
+<p id="result-message" class="text-slate-600 mb-6 text-lg">Testi başarıyla tamamladın.</p>
+
+<div class="bg-slate-100 rounded-xl p-4 mb-6">
+<p class="text-sm text-slate-500 uppercase font-bold">Puanın</p>
+<p id="final-score" class="text-4xl font-bold text-blue-600">0</p>
+</div>
+
+<button onclick="restartGame()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-lg transform hover:-translate-y-1">
+Tekrar Oyna
+</button>
+</div>
+</div>
+
+<script>
+// Question Data (Selected from user prompt)
+const questions = [
+{
+question: "Millî Mücadele sırasında halkın örgütlenerek işgallere karşı kurduğu birliklere ne ad verilir?",
+options: ["Müdafaa-i Hukuk", "Misak-ı Millî", "Öğrenci Birlikleri", "İtilaf Birlikleri"],
+answer: 0
+},
+{
+question: "Kurtuluş Savaşı'nda Türk ordusunun askeri karargâhının bulunduğu şehir aşağıdakilerden hangisidir?",
+options: ["Ankara", "İzmir", "Bursa", "Kütahya"],
+answer: 0
+},
+{
+question: "Mustafa Kemal’in Kurtuluş Savaşı’nı başlatmak için gittiği şehir aşağıdakilerden hangisidir?",
+options: ["Amasya", "İzmir", "Samsun", "Kars"],
+answer: 2
+},
+{
+question: "Aşağıdaki kişilerden hangisi Millî Mücadele’de bir kadın kahraman değildir?",
+options: ["Halide Edip", "Şerife Bacı", "Tayyar Rahmiye", "Piri Reis"],
+answer: 3
+},
+{
+question: "Güney Cephesi’ndeki direnişte kahramanlık gösteren kişi aşağıdakilerden hangisidir?",
+options: ["Sütçü İmam", "Hasan Tahsin", "Halide Edip", "Ali Fuat Paşa"],
+answer: 0
+},
+{
+question: "“Vatan toprağı bir bütündür, parçalanamaz.” kararı hangi kongrede alınmıştır?",
+options: ["Amasya", "Sivas", "Ankara", "Bursa"],
+answer: 1 // Based on provided options, Sivas (reaffirming Erzurum) is the intended answer in 4th grade context if Erzurum isn't listed or as a general congress question.
+},
+{
+question: "Aşağıdakilerden hangisi İtilaf Devletleri’nden biridir?",
+options: ["Almanya", "Osmanlı Devleti", "İngiltere", "Bulgaristan"],
+answer: 2
+},
+{
+question: "“Bağımsızlık benim karakterimdir.” sözü kime aittir?",
+options: ["Fevzi Çakmak", "İsmet İnönü", "Atatürk", "Halide Edip"],
+answer: 2
+},
+{
+question: "Aşağıdaki eşleştirmelerden hangisi doğrudur?",
+options: ["Güney – Yunanlar", "Doğu – Fransızlar", "Batı – İngilizler", "Doğu – Ermeniler"],
+answer: 3
+},
+{
+question: "Misak-ı Millî aşağıdakilerden hangisinin diğer adıdır?",
+options: ["Ulusal And", "Toplantı Bildirisi", "Başkomutan Emri", "Ateşkes Kararı"],
+answer: 0
+},
+{
+question: "Kurtuluş Savaşı sonucunda aşağıdakilerden hangisi gerçekleşmiştir?",
+options: ["Türkiye işgal edildi", "Bağımsızlık sağlandı", "Osmanlı güçlendi", "Meclis kapatıldı"],
+answer: 1
+},
+{
+question: "Aşağıdakilerden hangisi Millî Mücadele’nin sonuçlarındandır?",
+options: ["Yeni Türk Devleti", "Osmanlı Güçlendi", "Avrupa'ya verildi", "Savaş olmadı"],
+answer: 0
+}
+];
+
+// Game State
+let currentQuestionIndex = 0;
+let lives = 4;
+let score = 0;
+let isProcessing = false;
+
+// Colors for options
+const optionColors = [
+{ bg: 'bg-orange-500', text: 'A' },
+{ bg: 'bg-blue-500', text: 'B' },
+{ bg: 'bg-pink-500', text: 'C' },
+{ bg: 'bg-indigo-500', text: 'D' }
+];
+
+// DOM Elements
+const questionTextEl = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const heartsContainer = document.getElementById('hearts-container');
+const currentQNumEl = document.getElementById('current-question-num');
+const resultModal = document.getElementById('result-modal');
+
+// Initialize Game
+function initGame() {
+renderHearts();
+loadQuestion();
+}
+
+function renderHearts() {
+heartsContainer.innerHTML = '';
+for (let i = 0; i < 4; i++) {
+const heart = document.createElement('i');
+heart.className = `fa-solid fa-heart text-2xl transition-colors duration-300 ${i < lives ? 'text-red-500' : 'text-gray-300'}`;
+heartsContainer.appendChild(heart);
+}
+}
+
+function loadQuestion() {
+if (currentQuestionIndex >= questions.length) {
+endGame(true);
+return;
+}
+
+const q = questions[currentQuestionIndex];
+
+// Update UI
+currentQNumEl.textContent = currentQuestionIndex + 1;
+questionTextEl.innerHTML = q.question;
+
+// Clear and rebuild options
+optionsContainer.innerHTML = '';
+
+q.options.forEach((opt, index) => {
+const btn = document.createElement('button');
+btn.className = `option-btn w-full bg-white border-2 border-slate-200 rounded-2xl p-2 flex items-center hover:bg-slate-50 hover:border-slate-300 mb-3 group`;
+btn.onclick = () => checkAnswer(index, btn);
+
+const letterBox = document.createElement('div');
+letterBox.className = `letter-box ${optionColors[index].bg} mr-4 shadow-sm group-hover:scale-110 transition-transform`;
+letterBox.textContent = optionColors[index].text;
+
+const textSpan = document.createElement('span');
+textSpan.className = 'text-slate-700 font-bold text-lg text-left flex-1';
+textSpan.textContent = opt;
+
+btn.appendChild(letterBox);
+btn.appendChild(textSpan);
+optionsContainer.appendChild(btn);
+});
+
+// Reset animation
+const container = document.getElementById('game-container');
+container.classList.remove('fade-in');
+void container.offsetWidth; // trigger reflow
+container.classList.add('fade-in');
+isProcessing = false;
+}
+
+function checkAnswer(selectedIndex, btnElement) {
+if (isProcessing) return;
+isProcessing = true;
+
+const q = questions[currentQuestionIndex];
+const correctIndex = q.answer;
+const allButtons = optionsContainer.children;
+
+if (selectedIndex === correctIndex) {
+// Correct
+btnElement.classList.remove('border-slate-200', 'bg-white');
+btnElement.classList.add('border-green-500', 'bg-green-50');
+btnElement.querySelector('.letter-box').innerHTML = '<i class="fa-solid fa-check"></i>';
+btnElement.querySelector('.letter-box').classList.remove(optionColors[selectedIndex].bg);
+btnElement.querySelector('.letter-box').classList.add('bg-green-500');
+score += 10;
+
+setTimeout(() => {
+currentQuestionIndex++;
+loadQuestion();
+}, 1000);
+} else {
+// Wrong
+btnElement.classList.remove('border-slate-200', 'bg-white');
+btnElement.classList.add('border-red-500', 'bg-red-50');
+btnElement.querySelector('.letter-box').innerHTML = '<i class="fa-solid fa-xmark"></i>';
+btnElement.querySelector('.letter-box').classList.remove(optionColors[selectedIndex].bg);
+btnElement.querySelector('.letter-box').classList.add('bg-red-500');
+
+// Shake effect
+document.getElementById('game-container').classList.add('shake');
+setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 500);
+
+// Highlight correct answer
+const correctBtn = allButtons[correctIndex];
+correctBtn.classList.add('border-green-500');
+correctBtn.querySelector('.letter-box').innerHTML = '<i class="fa-solid fa-check"></i>';
+correctBtn.querySelector('.letter-box').classList.remove(optionColors[correctIndex].bg);
+correctBtn.querySelector('.letter-box').classList.add('bg-green-500');
+
+lives--;
+renderHearts();
+
+if (lives <= 0) {
+setTimeout(() => endGame(false), 1000);
+} else {
+setTimeout(() => {
+currentQuestionIndex++;
+loadQuestion();
+}, 1500); // Slightly longer delay for wrong answer so they can see correct one
+}
+}
+}
+
+function endGame(won) {
+const title = document.getElementById('result-title');
+const msg = document.getElementById('result-message');
+const icon = document.getElementById('result-icon');
+const finalScoreEl = document.getElementById('final-score');
+
+if (won) {
+title.textContent = "Harika İş!";
+msg.textContent = "Tüm soruları tamamladın. Millî Mücadele kahramanları seninle gurur duyuyor!";
+icon.innerHTML = "🇹🇷";
+title.className = "text-3xl font-bold mb-2 text-green-600";
+} else {
+title.textContent = "Oyun Bitti";
+msg.textContent = "Canların tükendi. Pes etmek yok, tekrar dene!";
+icon.innerHTML = "😔";
+title.className = "text-3xl font-bold mb-2 text-red-600";
+}
+
+finalScoreEl.textContent = score;
+resultModal.classList.remove('hidden');
+}
+
+function restartGame() {
+currentQuestionIndex = 0;
+lives = 4;
+score = 0;
+resultModal.classList.add('hidden');
+initGame();
+}
+
+// Start
+initGame();
+
+</script>
+</body>
+</html>
